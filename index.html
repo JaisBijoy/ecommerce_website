@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html ng-app="shopApp">
+
+<head>
+    <meta charset="UTF-8">
+    <title>BringItToMe</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <script src="node_modules/angular/angular.js"></script>
+    <script src="js/app.js"></script>
+</head>
+
+<body ng-controller="ShopController">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+
+        <div class="logo">
+            Bring<span>itome</span>
+        </div>
+
+        <div class="nav-links">
+
+            <button ng-click="goHome()">
+                Home
+            </button>
+
+            <button ng-click="showAbout()">
+                About
+            </button>
+
+            <button ng-click="showContact()">
+                Contact
+            </button>
+
+            <button ng-click="goToCart()">
+                Cart ({{getCartCount()}})
+            </button>
+
+        </div>
+
+    </nav>
+
+    <!-- HOME PAGE -->
+
+    <div ng-show="currentPage=='home'">
+
+        <!-- Hero Banner -->
+        <section class="hero">
+
+            <img
+                src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1600&q=80"
+                alt="Shopping Banner">
+
+            <div class="hero-overlay">
+
+                <h1>
+                    Modern Shopping Experience
+                </h1>
+
+                <p>
+                    Find premium products at affordable prices.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Search & Filter -->
+        <div class="controls">
+
+            <input
+                type="text"
+                placeholder="Search Product..."
+                ng-model="searchText">
+
+            <select ng-model="selectedCategory">
+
+                <option value="">
+                    All Categories
+                </option>
+
+                <option value="Electronics">
+                    Electronics
+                </option>
+
+                <option value="Fashion">
+                    Fashion
+                </option>
+
+                <option value="Accessories">
+                    Accessories
+                </option>
+
+            </select>
+
+        </div>
+
+        <!-- Products -->
+        <div class="product-grid">
+
+            <div
+                class="card"
+                ng-repeat="product in products
+                | filter:searchText
+                | filter:{category:selectedCategory}">
+
+                <img
+                    ng-src="{{product.image}}"
+                    alt="{{product.name}}">
+
+                <h3>{{product.name}}</h3>
+
+                <p>{{product.category}}</p>
+
+                <h4>₹{{product.price}}</h4>
+
+                <div class="qty-box">
+
+                    <button ng-click="decreaseProductQty(product)">
+                        -
+                    </button>
+
+                    <span>{{product.qty}}</span>
+
+                    <button ng-click="increaseProductQty(product)">
+                        +
+                    </button>
+
+                </div>
+
+                <button ng-click="addToCart(product)">
+                    Add To Cart
+                </button>
+
+                <button
+                    class="buy-btn"
+                    ng-click="buyNow(product)">
+                    Buy Now
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ABOUT PAGE -->
+
+    <section
+        class="info-page"
+        ng-show="currentPage=='about'">
+
+        <h1>About Bringitome</h1>
+
+        <p>
+            Bringitome is a modern shopping platform
+            designed to provide customers with quality
+            products at affordable prices.
+        </p>
+
+        <p>
+            Our mission is to deliver a smooth and
+            enjoyable shopping experience through a
+            clean interface and secure transactions.
+        </p>
+
+        <p>
+            Explore Electronics, Fashion and Accessories
+            all in one place.
+        </p>
+
+    </section>
+
+    <!-- CONTACT PAGE -->
+
+    <section
+        class="info-page"
+        ng-show="currentPage=='contact'">
+
+        <h1>Contact Us</h1>
+
+        <p><strong>Email:</strong> support@bringitome.com</p>
+
+        <p><strong>Phone:</strong> +91 9876543210</p>
+
+        <p><strong>Website:</strong> www.bringitome.com</p>
+
+        <p>
+            We are available Monday to Saturday
+            from 9:00 AM to 6:00 PM.
+        </p>
+
+    </section>
+
+    <!-- CART PAGE -->
+
+    <div ng-show="currentPage=='cart'">
+
+        <section
+            id="cartSection"
+            class="cart-section">
+
+            <h2>Your Cart</h2>
+
+            <table>
+
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+
+                <tr ng-repeat="item in cart">
+
+                    <td>{{item.name}}</td>
+
+                    <td>₹{{item.price}}</td>
+
+                    <td>
+
+                        <button ng-click="decreaseCartQty(item)">
+                            -
+                        </button>
+
+                        {{item.quantity}}
+
+                        <button ng-click="increaseCartQty(item)">
+                            +
+                        </button>
+
+                    </td>
+
+                    <td>
+                        ₹{{item.price * item.quantity}}
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="remove-btn"
+                            ng-click="removeItem(item)">
+                            Remove
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </section>
+
+        <!-- Billing -->
+
+        <section
+            id="billingSection"
+            class="billing">
+
+            <h2>Billing Summary</h2>
+
+            <p>
+                MRP Total:
+                ₹{{getSubtotal()}}
+            </p>
+
+            <p>
+                CGST (9%):
+                ₹{{getCGST() | number:2}}
+            </p>
+
+            <p>
+                SGST (9%):
+                ₹{{getSGST() | number:2}}
+            </p>
+
+            <p>
+                Service Charge:
+                ₹{{getServiceCharge()}}
+            </p>
+
+            <hr>
+
+            <h2>
+                Grand Total:
+                ₹{{getGrandTotal() | number:2}}
+            </h2>
+
+            <button
+                class="checkout-btn"
+                ng-click="checkout()">
+
+                Proceed To Payment
+
+            </button>
+
+        </section>
+
+    </div>
+
+</body>
+
+</html>
